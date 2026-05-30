@@ -5,7 +5,7 @@
 [![Accuracy](https://img.shields.io/badge/Accuracy-97.37%25-brightgreen.svg)]()
 [![Build](https://img.shields.io/badge/Build-Passing-success.svg)]()
 
-A **complete, production-ready artificial neural network** built entirely from scratch in pure Java. This system achieves **97.37% accuracy** in detecting breast cancer using the Wisconsin Breast Cancer Diagnostic dataset.
+A **complete, production-ready artificial neural network** built entirely from scratch in pure Java. Achieves **97.37% accuracy** detecting breast cancer using the Wisconsin Breast Cancer Diagnostic dataset.
 
 **No external AI libraries. No APIs. No black boxes. Just pure Java and mathematics.**
 
@@ -17,6 +17,7 @@ A **complete, production-ready artificial neural network** built entirely from s
 - ✅ **100% specificity** — no false positives
 - ✅ **88.46% sensitivity** — detects most cancers
 - ✅ **Production-ready** trained model included
+- ✅ **Executable JAR** — one-command deployment
 - ✅ **Complete from scratch** — no frameworks or APIs
 
 ---
@@ -72,9 +73,9 @@ ACTUAL  Benign     88        0      ← 100% correct
 ### Prerequisites
 
 - Java 8 or higher
-- Command line / Terminal
+- No external dependencies
 
-### Installation & Run
+### Compile & Run
 
 ```bash
 # Compile all source files
@@ -88,6 +89,12 @@ java -cp bin NeuralNetworkDemo
 
 # Run quick prediction tool
 java -cp bin QuickPredict
+```
+
+### Or run the JAR directly
+
+```bash
+java -jar target/breast-cancer-ai-1.0.0.jar
 ```
 
 ---
@@ -130,14 +137,14 @@ for (int i = 0; i < patients.length; i++) {
 ### Train Your Own Model
 
 ```java
-// Configure network architecture: 30 inputs, 2 hidden layers, 1 output
+// Configure network: 30 inputs → 64 → 32 → 1 output
 int[] layers = {30, 64, 32, 1};
 AdvancedNeuralNetwork nn = new AdvancedNeuralNetwork(layers, 0.01, "adam", 0.9);
 
-// Train on your dataset
+// Train
 nn.train(trainingInputs, trainingTargets, 100, true);
 
-// Save the trained model
+// Save
 nn.saveModel("models/my_model.ser");
 ```
 
@@ -155,13 +162,84 @@ ai/
 │   ├── XORWithMomentum.java         # XOR problem solver
 │   └── AdamTuning.java              # Learning rate tuner
 ├── bin/                             # Compiled .class files
+├── target/
+│   └── breast-cancer-ai-1.0.0.jar  # Executable JAR
 ├── models/
 │   └── breast_cancer_model.ser      # Pre-trained model (97.37% accuracy)
 ├── data/
 │   ├── wdbc.data                    # Wisconsin Breast Cancer (569 patients)
 │   └── wdbc.names                   # Feature descriptions
-├── docs/
+├── pom.xml                          # Maven config
+├── run.bat                          # Windows launcher
+├── run.ps1                          # PowerShell launcher
 └── README.md
+```
+
+---
+
+## Build Scripts
+
+### Windows — `compile.bat`
+
+```bat
+@echo off
+echo Compiling Neural Network Framework...
+javac -d bin src/*.java
+if %errorlevel% == 0 (
+    echo Compilation successful!
+    echo Run: java -cp bin NeuralNetworkDemo
+) else (
+    echo Compilation failed!
+)
+```
+
+### Windows — `run.bat`
+
+```bat
+@echo off
+title Breast Cancer Detection AI
+color 0A
+echo Breast Cancer Detection AI — 97.37%% Accurate
+echo Loading model...
+java -jar target\breast-cancer-ai-1.0.0.jar
+pause
+```
+
+### Cross-platform — `Makefile`
+
+```makefile
+JAVAC = javac
+JAVA  = java
+SRC   = src
+BIN   = bin
+
+all: compile
+
+compile:
+	mkdir -p $(BIN)
+	$(JAVAC) -d $(BIN) $(SRC)/*.java
+
+run-cancer:
+	$(JAVA) -cp $(BIN) CancerDataLoader
+
+run-demo:
+	$(JAVA) -cp $(BIN) NeuralNetworkDemo
+
+clean:
+	rm -rf $(BIN)/*.class models/*.ser
+
+.PHONY: all compile run-cancer run-demo clean
+```
+
+### Desktop Shortcut (PowerShell)
+
+```powershell
+$ws = New-Object -ComObject WScript.Shell
+$sc = $ws.CreateShortcut("$env:USERPROFILE\Desktop\BreastCancerAI.lnk")
+$sc.TargetPath = "java"
+$sc.Arguments = "-jar C:\Users\USER\ai\target\breast-cancer-ai-1.0.0.jar"
+$sc.WorkingDirectory = "C:\Users\USER\ai"
+$sc.Save()
 ```
 
 ---
@@ -179,11 +257,13 @@ ai/
 
 ### Advanced Features
 
-- ✅ **Multi-layer architecture** — configurable depth
+- ✅ **Multi-layer architecture** — configurable depth and width
 - ✅ **Model persistence** — save/load `.ser` files
 - ✅ **Training monitoring** — loss & accuracy per epoch
 - ✅ **Confusion matrix** — detailed performance analysis
 - ✅ **Feature normalization** — min-max scaling
+- ✅ **Maven build** — professional project structure
+- ✅ **Executable JAR** — one-command deployment
 
 ---
 
@@ -209,7 +289,42 @@ Final Test Accuracy: 97.37% (111/114 patients)
 - **Source:** UCI Machine Learning Repository
 - **Patients:** 569 (212 malignant, 357 benign)
 - **Features:** 30 real-valued measurements per sample
-- **Measurements:** radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension — each computed from digitized FNA images
+- **Measurements:** radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension — each computed from digitized FNA images of breast masses
+
+---
+
+## File Path Configuration
+
+If you get file-not-found errors after reorganizing the project, update these in the source:
+
+**`CancerDataLoader.java`**
+
+```java
+// Before
+String filename = "wdbc.data";
+// After
+String filename = "data/wdbc.data";
+```
+
+**`NeuralNetworkDemo.java`**
+
+```java
+// Before
+String filename = "xor_model.ser";
+// After
+String filename = "models/xor_model.ser";
+```
+
+---
+
+## Why This Matters
+
+Unlike using TensorFlow, PyTorch, or a cloud API:
+
+- **You understand every line** — no black boxes
+- **Fully offline** — no patient data leaves your machine
+- **No API costs** — runs anywhere Java 8+ runs
+- **Complete ownership** — modify anything
 
 ---
 
@@ -217,11 +332,26 @@ Final Test Accuracy: 97.37% (111/114 patients)
 
 - [ ] Dropout regularization
 - [ ] Batch normalization
-- [ ] Convolutional layers for image analysis
+- [ ] Convolutional layers for raw image analysis
 - [ ] REST API with Spring Boot
 - [ ] GUI for clinical use
-- [ ] Cross-validation
+- [ ] K-fold cross-validation
 - [ ] Ensemble methods
+
+---
+
+## `.gitignore`
+
+```gitignore
+bin/
+*.class
+target/
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+```
 
 ---
 
@@ -234,16 +364,6 @@ MIT — free for academic and commercial use.
 ## Disclaimer
 
 > **This model is for educational and research purposes only.** It is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider regarding any medical condition.
-
----
-
-## What You'll Learn from This Code
-
-- How neural networks actually work under the hood
-- Backpropagation mathematics in practice
-- Implementing gradient descent by hand
-- Building AI without frameworks or APIs
-- Processing real-world medical data
 
 ---
 
