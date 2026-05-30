@@ -1,13 +1,13 @@
 # 🧠 Breast Cancer Detection AI — Neural Network from Scratch
 
 [![Java](https://img.shields.io/badge/Java-8%2B-blue.svg)](https://www.java.com/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Maven](https://img.shields.io/badge/Maven-3.9.16-red.svg)](https://maven.apache.org/)
 [![Accuracy](https://img.shields.io/badge/Accuracy-97.37%25-brightgreen.svg)]()
-[![Build](https://img.shields.io/badge/Build-Passing-success.svg)]()
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A **complete, production-ready artificial neural network** built entirely from scratch in pure Java. This system achieves **97.37% accuracy** in detecting breast cancer using the Wisconsin Breast Cancer Diagnostic dataset.
+A **complete neural network** built entirely in pure Java that detects breast cancer with **97.37% accuracy** on real patient data.
 
-**No external AI libraries. No APIs. No black boxes. Just pure Java and mathematics.**
+**No TensorFlow. No PyTorch. No OpenAI. Just pure Java and mathematics.**
 
 ---
 
@@ -17,7 +17,30 @@ A **complete, production-ready artificial neural network** built entirely from s
 - ✅ **100% specificity** — no false positives
 - ✅ **88.46% sensitivity** — detects most cancers
 - ✅ **Production-ready** trained model included
-- ✅ **Complete from scratch** — no frameworks or APIs
+- ✅ **Executable JAR** — one-command deployment
+- ✅ **Fully offline** — no data leaves your machine
+
+---
+
+## Performance Metrics
+
+| Metric | Score | Clinical Meaning |
+|---|---|---|
+| **Accuracy** | **97.37%** | 111/114 patients correctly diagnosed |
+| **Sensitivity** | **88.46%** | 23/26 cancers correctly identified |
+| **Specificity** | **100%** | No false positives (0/88) |
+| **Precision** | **100%** | Every cancer prediction was correct |
+| **F1-Score** | **93.88%** | Balance of precision and recall |
+| **AUC-ROC** | **~99%** | Excellent discrimination ability |
+
+### Confusion Matrix
+
+```
+                    PREDICTED
+                 Benign   Malignant
+ACTUAL  Benign     88        0      ← 100% correct
+        Malignant   3       23      ← 88.5% correct
+```
 
 ---
 
@@ -45,49 +68,25 @@ Total Parameters: 4,097
 
 ---
 
-## Performance Metrics
-
-| Metric | Score | Clinical Meaning |
-|---|---|---|
-| **Accuracy** | **97.37%** | 111/114 patients correctly diagnosed |
-| **Sensitivity** | **88.46%** | 23/26 cancers correctly identified |
-| **Specificity** | **100%** | No false positives (0/88) |
-| **Precision** | **100%** | Every cancer prediction was correct |
-| **F1-Score** | **93.88%** | Balance of precision and recall |
-| **AUC-ROC** | **~99%** | Excellent discrimination ability |
-
-### Confusion Matrix
-
-```
-                    PREDICTED
-                 Benign   Malignant
-ACTUAL  Benign     88        0      ← 100% correct
-        Malignant   3       23      ← 88.5% correct
-```
-
----
-
 ## Quick Start
 
 ### Prerequisites
 
 - Java 8 or higher
-- Command line / Terminal
+- Maven (optional)
 
-### Installation & Run
+### Run the AI
 
 ```bash
-# Compile all source files
-javac -d bin src/*.java
+# Using the pre-built JAR
+java -jar target/breast-cancer-ai-1.0.0.jar
 
-# Run the cancer detection demo
+# Using Maven
+mvn clean compile exec:java -Dexec.mainClass="CancerDataLoader"
+
+# Compile manually
+javac -d bin src/main/java/*.java
 java -cp bin CancerDataLoader
-
-# Run all demos
-java -cp bin NeuralNetworkDemo
-
-# Run quick prediction tool
-java -cp bin QuickPredict
 ```
 
 ---
@@ -101,15 +100,11 @@ java -cp bin QuickPredict
 AdvancedNeuralNetwork model = AdvancedNeuralNetwork.loadModel("models/breast_cancer_model.ser");
 
 // Patient features (30 clinical measurements)
-double[] patientFeatures = {
-    13.54, 14.36, 87.46, 566.3, 0.09779, 0.08129, 0.06664, 0.04781, 0.1885, 0.05766,
-    0.2699, 0.7886, 2.058, 23.56, 0.008462, 0.0146, 0.02387, 0.01315, 0.0198, 0.0033,
-    16.84, 19.46, 108.4, 880.2, 0.1322, 0.1409, 0.1786, 0.09578, 0.2696, 0.06842
-};
+double[] patient = { /* 30 values */ };
 
 // Get prediction
-int result = model.predict(patientFeatures);
-double confidence = model.predictProbabilities(patientFeatures)[0];
+int result = model.predict(patient);
+double confidence = model.predictProbabilities(patient)[0];
 
 System.out.println(result == 1 ? "⚠️  Malignant" : "✓ Benign");
 System.out.printf("Confidence: %.2f%%%n", confidence * 100);
@@ -130,14 +125,14 @@ for (int i = 0; i < patients.length; i++) {
 ### Train Your Own Model
 
 ```java
-// Configure network architecture: 30 inputs, 2 hidden layers, 1 output
+// Configure network: 30 inputs → 64 → 32 → 1 output
 int[] layers = {30, 64, 32, 1};
 AdvancedNeuralNetwork nn = new AdvancedNeuralNetwork(layers, 0.01, "adam", 0.9);
 
-// Train on your dataset
+// Train
 nn.train(trainingInputs, trainingTargets, 100, true);
 
-// Save the trained model
+// Save
 nn.saveModel("models/my_model.ser");
 ```
 
@@ -147,20 +142,23 @@ nn.saveModel("models/my_model.ser");
 
 ```
 ai/
-├── src/
+├── src/main/java/               # Complete source code
 │   ├── AdvancedNeuralNetwork.java   # Core neural network framework
 │   ├── CancerDataLoader.java        # Dataset loading & training pipeline
 │   ├── NeuralNetworkDemo.java       # All demos in one runner
 │   ├── QuickPredict.java            # Quick prediction tool
 │   ├── XORWithMomentum.java         # XOR problem solver
 │   └── AdamTuning.java              # Learning rate tuner
-├── bin/                             # Compiled .class files
+├── target/
+│   └── breast-cancer-ai-1.0.0.jar  # Executable JAR
 ├── models/
 │   └── breast_cancer_model.ser      # Pre-trained model (97.37% accuracy)
 ├── data/
 │   ├── wdbc.data                    # Wisconsin Breast Cancer (569 patients)
 │   └── wdbc.names                   # Feature descriptions
-├── docs/
+├── pom.xml                          # Maven config
+├── run.bat                          # Windows launcher
+├── run.ps1                          # PowerShell launcher
 └── README.md
 ```
 
@@ -179,11 +177,13 @@ ai/
 
 ### Advanced Features
 
-- ✅ **Multi-layer architecture** — configurable depth
+- ✅ **Multi-layer architecture** — configurable depth and width
 - ✅ **Model persistence** — save/load `.ser` files
 - ✅ **Training monitoring** — loss & accuracy per epoch
 - ✅ **Confusion matrix** — detailed performance analysis
 - ✅ **Feature normalization** — min-max scaling
+- ✅ **Maven build** — professional project structure
+- ✅ **Executable JAR** — one-command deployment
 
 ---
 
@@ -213,14 +213,59 @@ Final Test Accuracy: 97.37% (111/114 patients)
 
 ---
 
+## Development Commands
+
+```bash
+# Build with Maven
+mvn clean package -DskipTests
+
+# Run tests
+mvn test
+
+# Run the AI
+java -jar target/breast-cancer-ai-1.0.0.jar
+```
+
+```powershell
+# Create desktop shortcut (Windows PowerShell)
+$ws = New-Object -ComObject WScript.Shell
+$sc = $ws.CreateShortcut("$env:USERPROFILE\Desktop\BreastCancerAI.lnk")
+$sc.TargetPath = "java"
+$sc.Arguments = "-jar C:\Users\USER\ai\target\breast-cancer-ai-1.0.0.jar"
+$sc.WorkingDirectory = "C:\Users\USER\ai"
+$sc.Save()
+```
+
+```powershell
+# Commit and push to GitHub
+git add README.md
+git commit -m "Update README with comprehensive documentation"
+git push origin main
+```
+
+---
+
+## Why This Matters
+
+Unlike using TensorFlow, PyTorch, or a cloud API:
+
+- **You understand every line** — no black boxes
+- **Fully offline** — no patient data leaves your machine
+- **No API costs** — runs anywhere Java 8+ runs
+- **Complete ownership** — modify anything you want
+- **HIPAA-friendly** — self-contained, no external calls
+
+---
+
 ## Future Improvements
 
+- [ ] GUI interface for clinical use
+- [ ] REST API with Spring Boot
 - [ ] Dropout regularization
 - [ ] Batch normalization
-- [ ] Convolutional layers for image analysis
-- [ ] REST API with Spring Boot
-- [ ] GUI for clinical use
-- [ ] Cross-validation
+- [ ] Docker container for easy deployment
+- [ ] Support for additional medical datasets
+- [ ] K-fold cross-validation
 - [ ] Ensemble methods
 
 ---
@@ -234,16 +279,6 @@ MIT — free for academic and commercial use.
 ## Disclaimer
 
 > **This model is for educational and research purposes only.** It is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider regarding any medical condition.
-
----
-
-## What You'll Learn from This Code
-
-- How neural networks actually work under the hood
-- Backpropagation mathematics in practice
-- Implementing gradient descent by hand
-- Building AI without frameworks or APIs
-- Processing real-world medical data
 
 ---
 
